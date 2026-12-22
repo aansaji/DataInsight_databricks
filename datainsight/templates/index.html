@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Home · DataInsight+{% endblock %}
+{% block content %}
+<h1>DataInsight+</h1>
+<p class="lead">One-page data cleaning and role-based dashboards. Upload a file, fix missing values, protect private data, then build a dashboard for your role.</p>
+
+{% if session.user_id %}
+<h2>Quick start</h2>
+<ul class="steps">
+  <li><a href="{{ url_for('upload.new') }}">1. Upload a file</a> &mdash; CSV, TSV, Excel, JSON, PDF tables, Word tables</li>
+  <li><a href="{{ url_for('dashboard.index') }}">2. Clean missing values &amp; set quality score</a></li>
+  <li><a href="{{ url_for('dashboard.index') }}">3. Hide personal data (privacy)</a></li>
+  <li><a href="{{ url_for('dashboard.index') }}">4. Choose a role and build a dashboard</a></li>
+  <li><a href="{{ url_for('export.index') }}">5. Export as HTML, PowerPoint or CSV</a></li>
+</ul>
+<div class="card">
+  <h3>What you can do</h3>
+  <ul>
+    <li><strong>Multi-format upload:</strong> every file type is turned into a table first.</li>
+    <li><strong>Guided missing-value handling:</strong> per-column recommended fixes with a change log and a 0&ndash;100 quality score.</li>
+    <li><strong>Privacy protection:</strong> detect emails, phones and IDs; hide the columns you select.</li>
+    <li><strong>Role-based dashboards:</strong> Student, Data analyst, Business analyst or Company &mdash; powered by Claude (rule-based fallback when Claude is off).</li>
+    <li><strong>Export:</strong> interactive HTML, PowerPoint deck, or cleaned CSV for Power BI.</li>
+  </ul>
+</div>
+{% else %}
+<div class="card">
+  <h3>Get started</h3>
+  <p><a href="{{ url_for('auth.register') }}" class="btn">Create an account</a> or <a href="{{ url_for('auth.login') }}">log in</a> to upload files and build dashboards.</p>
+  <p class="small muted">Guests can view the home page, register and log in.</p>
+</div>
+{% endif %}
+{% endblock %}

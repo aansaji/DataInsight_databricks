@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Export · DataInsight+{% endblock %}
+{% block content %}
+<h1>Export dashboard</h1>
+<p>Download a dashboard as interactive HTML, a PowerPoint deck, or a cleaned CSV that opens in Power BI.</p>
+
+{% if dashboards %}
+<table>
+  <thead><tr><th>Dashboard</th><th>Role</th><th>Table</th><th>Created</th><th>Export</th></tr></thead>
+  <tbody>
+  {% for d in dashboards %}
+  <tr>
+    <td>{{ d.request_text[:60] }}{% if d.request_text|length > 60 %}&hellip;{% endif %}</td>
+    <td>{{ d.role }}</td>
+    <td>{{ d.version.upload.original_filename }}</td>
+    <td>{{ d.created_at }}</td>
+    <td>
+      <a href="{{ url_for('export.download', dashboard_id=d.id, fmt='html') }}">HTML</a> |
+      <a href="{{ url_for('export.download', dashboard_id=d.id, fmt='pptx') }}">PowerPoint</a> |
+      <a href="{{ url_for('export.download', dashboard_id=d.id, fmt='csv') }}">CSV</a>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No dashboards yet. Build one on the dashboard page.</p>
+{% endif %}
+{% endblock %}

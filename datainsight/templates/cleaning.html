@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Missing values · DataInsight+{% endblock %}
+{% block content %}
+<h1>Guided missing-value handling</h1>
+<p><strong>File:</strong> {{ upload.original_filename }} &middot; <strong>Version {{ version.version_number }}</strong> (raw data is never overwritten)</p>
+
+<p><strong>Total missing cells:</strong> {{ total_missing }}</p>
+<table>
+  <thead><tr><th>Column</th><th>Missing</th><th>Recommended fix</th><th>Apply</th></tr></thead>
+  <tbody>
+  {% for col, count in missing.items() %}
+  <tr>
+    <td>{{ col }}</td>
+    <td>{{ count }}</td>
+    <td>{% if count == 0 %}&ndash;{% elif profile.columns and col in profile.dtypes and profile.dtypes[col] in ('int64','float64') %}Fill with mean{% else %}Fill with mode / drop{% endif %}</td>
+    <td></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<form method="post">
+  <div class="card">
+    <h3>Fix one column</h3>
+    {{ form.hidden_tag() }}
+    <div class="field">{{ form.column.label }} {{ form.column }}</div>
+    <div class="field">{{ form.strategy.label }} {{ form.strategy }}</div>
+    <div class="field">{{ form.value.label }} {{ form.value }}</div>
+    <p class="small">Strategy: drop = remove rows with missing values; mean/median/mode = fill; constant = fill with your value.</p>
+    <button class="btn" type="submit">Apply</button>
+  </div>
+</form>
+
+<p class="small">Each cleaning run creates a new table version and keeps a change log. Quality score updates automatically.</p>
+<a href="{{ url_for('dashboard.index') }}" class="btn">Continue to dashboard</a>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Activity log · DataInsight+{% endblock %}
+{% block content %}
+<h1>Activity log</h1>
+<table>
+  <thead><tr><th>When</th><th>User</th><th>Action</th><th>Details</th><th>IP</th></tr></thead>
+  <tbody>
+  {% for l in logs %}
+  <tr>
+    <td>{{ l.created_at }}</td>
+    <td>{{ l.actor.username if l.actor else "&ndash;" }}</td>
+    <td>{{ l.action }}</td>
+    <td>{{ l.details or "&ndash;" }}</td>
+    <td>{{ l.ip or "&ndash;" }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="small">Showing the most recent 50 entries.</p>
+<a href="{{ url_for('admin.index') }}" class="btn">Back to admin</a>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Preview · DataInsight+{% endblock %}
+{% block content %}
+<h1>Table preview: {{ upload.original_filename }}</h1>
+<p><strong>Type:</strong> {{ upload.file_type }} &middot; <strong>Sheet:</strong> {{ upload.sheet_name or "&ndash;" }} &middot; <strong>{{ upload.row_count }} rows &times; {{ upload.col_count }} columns</strong></p>
+
+{% if upload.file_type in ("xlsx", "xls") and sheets %}
+  <form method="post" action="{{ url_for('upload.pick_sheet', upload_id=upload.id) }}">
+    <div class="field">
+      <label>Choose a sheet</label>
+      <select name="sheet_name" required>
+        {% for s in sheets %}<option>{{ s }}</option>{% endfor %}
+      </select>
+    </div>
+    <button class="btn" type="submit">Use this sheet</button>
+  </form>
+{% else %}
+<table>
+  <thead>
+  <tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr>
+  </thead>
+  <tbody>
+  {% for row in head %}
+  <tr>
+  {% for c in columns %}
+    <td>{{ row.get(c, "&nbsp;") }}</td>
+  {% endfor %}
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="small">Showing first 10 rows.</p>
+<a href="{{ url_for('cleaning.new', upload_id=upload.id) }}" class="btn">Go to missing-value cleaning</a>
+{% endif %}
+{% endblock %}

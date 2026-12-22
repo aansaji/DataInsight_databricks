@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}My uploads · DataInsight+{% endblock %}
+{% block content %}
+<h1>My uploads</h1>
+<a href="{{ url_for('upload.new') }}" class="btn">Upload a new file</a>
+
+{% if uploads %}
+<table>
+  <thead><tr><th>File</th><th>Type</th><th>Sheet</th><th>Rows &times; Cols</th><th>Uploaded</th><th></th></tr></thead>
+  <tbody>
+  {% for u in uploads %}
+  <tr>
+    <td>{{ u.original_filename }}</td>
+    <td>{{ u.file_type }}</td>
+    <td>{{ u.sheet_name or "&ndash;" }}</td>
+    <td>{{ u.row_count }} &times; {{ u.col_count }}</td>
+    <td>{{ u.uploaded_at }}</td>
+    <td><a href="{{ url_for('upload.preview', upload_id=u.id) }}">Open</a></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No uploads yet. <a href="{{ url_for('upload.new') }}">Upload your first file.</a></p>
+{% endif %}
+{% endblock %}

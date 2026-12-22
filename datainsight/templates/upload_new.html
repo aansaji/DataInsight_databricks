@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Upload · DataInsight+{% endblock %}
+{% block content %}
+<h1>Upload a file</h1>
+<form method="post" enctype="multipart/form-data">
+  <div class="field">
+    <label>File</label>
+    <input type="file" name="file" required>
+  </div>
+  {% if true %}
+  <div class="field">
+    <label>Sheet name (Excel only, optional)</label>
+    <input type="text" name="sheet_name" placeholder="Leave blank for the first sheet">
+    <p class="small">Accepted: CSV, TSV, Excel (.xlsx), JSON, PDF tables, Word (.docx).</p>
+  </div>
+  {% endif %}
+  <button class="btn" type="submit">Upload</button>
+</form>
+<p class="small">Limits: 25 MB per file (admin-adjustable per type). Anything else is rejected with a clear message.</p>
+{% endblock %}

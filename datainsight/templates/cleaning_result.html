@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Cleaning result · DataInsight+{% endblock %}
+{% block content %}
+<h1>Cleaning result: {{ upload.original_filename }}</h1>
+<p><strong>Version {{ version.version_number }}</strong> &middot; {{ version.note }} &middot; {{ version.row_count }} rows &times; {{ version.col_count }} columns</p>
+
+<div class="card">
+  <h3>Quality score: {{ "%.1f"|format(quality.score) }} / 100</h3>
+  <table>
+    <thead><tr><th>Column</th><th>Missing</th><th>Completeness</th></tr></thead>
+    <tbody>
+    {% for col, d in quality.columns.items() %}
+    <tr><td>{{ col }}</td><td>{{ d.missing }}</td><td>{{ d.completeness }}%</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h3>Missing values by column</h3>
+<table>
+  <thead><tr><th>Column</th><th>Missing</th></tr></thead>
+  <tbody>
+  {% for col, count in missing.items() %}
+  <tr><td>{{ col }}</td><td>{{ count }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h3>Change log</h3>
+<table>
+  <thead><tr><th>Column</th><th>Strategy</th><th>Before</th><th>After</th><th>When</th></tr></thead>
+  <tbody>
+  {% for r in runs %}
+  <tr><td>{{ r.column }}</td><td>{{ r.strategy }}</td><td>{{ r.missing_before }}</td><td>{{ r.missing_after }}</td><td>{{ r.created_at }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h3>Preview</h3>
+<table>
+  <thead><tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for row in df_head %}
+  <tr>{% for c in columns %}<td>{{ row.get(c, "&nbsp;") }}</td>{% endfor %}</tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<p class="small">Raw data is preserved as version 0. Each run adds an undo-able version.</p>
+<a href="{{ url_for('dashboard.index') }}" class="btn">Build dashboard</a>
+{% endblock %}

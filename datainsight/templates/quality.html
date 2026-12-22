@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Quality score · DataInsight+{% endblock %}
+{% block content %}
+<h1>Quality score</h1>
+<p><strong>Version {{ version.version_number }}</strong>: <strong>{{ "%.1f"|format(quality.score) }} / 100</strong></p>
+<a href="{{ url_for('upload.preview', upload_id=version.upload_id) }}" class="btn">Back to version</a>
+{% endblock %}

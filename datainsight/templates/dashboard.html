@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · DataInsight+{% endblock %}
+{% block content %}
+<h1>Role-based dashboard</h1>
+
+<form method="post" class="card">
+  <div class="field">
+    <label>Choose a table version</label>
+    <select name="version_id">
+      {% for v in versions %}
+        <option value="{{ v.id }}" {% if version and v.id==version.id %}selected{% endif %}>{{ v.upload.original_filename }} (v{{ v.version_number }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label>Role</label>
+    <select name="role">
+      {% for r in roles %}<option value="{{ r }}" {% if form_role==r %}selected{% endif %}>{{ r }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label>What do you want to see?</label>
+    <textarea name="request_text" rows="3" placeholder="e.g. show sales by region as a bar chart">{{ request_text }}</textarea>
+    <p class="small">Only column names, types, summary statistics and masked samples are sent to Claude &mdash; never raw rows.</p>
+  </div>
+  <button class="btn" type="submit">Build dashboard</button>
+</form>
+
+{% if version %}
+<div class="card">
+  <h2>{{ plan.title if plan else "Dashboard" }}</h2>
+  <p class="small">Role: <strong>{{ form_role }}</strong> &middot; Table: {{ version.upload.original_filename }} v{{ version.version_number }}</p>
+
+  {% if plan %}
+  <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+    <div style="flex:1; min-width:300px;">
+      <canvas id="chart" width="600" height="400"></canvas>
+    </div>
+    <div style="flex:1; min-width:300px;">
+      <h3>Summary</h3>
+      <p>{{ summary or "Summary will appear here." }}</p>
+      <p class="small"><strong>Chart plan:</strong> {{ plan.chart_type }} &middot; x={{ plan.x }} &middot; y={{ plan.y }} &middot; agg={{ plan.aggregation }}</p>
+      <p class="small">{{ plan.reasoning }}</p>
+    </div>
+  </div>
+  <canvas id="chart" width="700" height="400"></canvas>
+
+  <h3>Data preview</h3>
+  <table>
+    <thead><tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for row in df_head or [] %}
+    <tr>{% for c in columns %}<td>{{ row.get(c, "&nbsp;") }}</td>{% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% if privacy_findings %}
+  <div class="alert alert-error">
+    <strong>Privacy:</strong> personal data detected in {% for c in privacy_findings %}<em>{{ c }}</em> ({% for t in privacy_findings[c] %}{{ t }}{% if not loop.last %}, {% endif %}{% endfor %}){% endfor %}. Use the cleaning page to hide these columns.
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+{% if plan and plan.labels is not none %}
+const ctx = document.getElementById('chart').getContext('2d');
+new Chart(ctx, {
+  type: '{{ plan.chart_type }}',
+  data: {
+    labels: {{ plan.labels | tojson }},
+    datasets: [{
+      label: '{{ plan.y }}',
+      data: {{ plan.values | tojson }},
+      borderColor: '#0066cc',
+      backgroundColor: 'rgba(0,102,204,0.2)',
+      fill: false
+    }]
+  },
+  options: { responsive: true, plugins: { title: { display: true, text: '{{ plan.title }}' } } }
+});
+{% endif %}
+</script>
+{% endblock %}

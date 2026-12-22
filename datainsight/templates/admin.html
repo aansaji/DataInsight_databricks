@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Admin · DataInsight+{% endblock %}
+{% block content %}
+<h1>Admin controls</h1>
+
+<div class="card">
+  <h2>Accounts</h2>
+  <table>
+    <thead><tr><th>User</th><th>Role</th><th>Active</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for u in users %}
+    <tr>
+      <td>{{ u.username }}</td>
+      <td>{{ u.role }}</td>
+      <td>{{ 'Yes' if u.is_active else 'No' }}</td>
+      <td>
+        {% if not u.is_admin() %}
+          <form method="post" action="{{ url_for('admin.toggle_account', user_id=u.id) }}" style="display:inline">
+            <button class="btn small" type="submit">{{ 'Disable' if u.is_active else 'Enable' }}</button>
+          </form>
+        {% else %}&ndash;{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Allowed file types & size limits (MB)</h2>
+  <form method="post" action="{{ url_for('admin.size_limit') }}">
+    <div class="field" style="display:inline-block; margin-right:1rem;">
+      <label>Type</label><input name="ext" placeholder="csv" size="8">
+    </div>
+    <div class="field" style="display:inline-block; margin-right:1rem;">
+      <label>Limit (MB)</label><input name="limit_mb" type="number" value="25" size="6">
+    </div>
+    <button class="btn" type="submit">Set limit</button>
+  </form>
+  <p class="small">Default: csv/tsv/xlsx/json/pdf/docx = 25 MB. Anything else is rejected with a clear message.</p>
+</div>
+
+<div class="card">
+  <h2>Claude helper</h2>
+  <p>Current state: <strong>{{ 'On' if claude_enabled else 'Off' }}</strong> &middot; Data engine: <strong>{{ data_engine }}</strong></p>
+  <form method="post" action="{{ url_for('admin.claude_toggle') }}">
+    <button class="btn" type="submit">{{ 'Disable Claude' if claude_enabled else 'Enable Claude' }}</button>
+  </form>
+  <p class="small">When off, a rule-based chart engine takes over. Every Claude call is logged.</p>
+</div>
+
+<p><a href="{{ url_for('admin.activity') }}" class="btn">View activity log</a></p>
+{% endblock %}

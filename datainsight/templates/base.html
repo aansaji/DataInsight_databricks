@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}DataInsight+{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="container">
+    <a href="{{ url_for('upload.index') }}" class="brand">DataInsight+</a>
+    <nav class="nav">
+      {% if session.user_id %}
+        <a href="{{ url_for('dashboard.index') }}">Dashboards</a>
+        <a href="{{ url_for('export.index') }}">Export</a>
+        {% if session.role == 'admin' %}<a href="{{ url_for('admin.index') }}">Admin</a>{% endif %}
+        <a href="{{ url_for('auth.logout') }}">Log out ({{ session.username }})</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Log in</a>
+        <a href="{{ url_for('auth.register') }}">Register</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash">
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="container muted small">
+  DataInsight+ &middot; Databricks data engine &middot; Claude AI &middot;
+  <a href="{{ url_for('admin.activity') if session.role=='admin' else '#' }}">Activity log</a>
+</footer>
+</body>
+</html>
